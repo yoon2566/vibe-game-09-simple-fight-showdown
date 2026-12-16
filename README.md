@@ -2,7 +2,7 @@
 
 캐릭터를 골라 밀려오는 적을 연타·가드·패리로 막는 게임입니다. AI 코딩 도구로 만들고 고친 3D 웨이브 액션 예시입니다.
 
-- 바로 하기: https://vibe-game-gallery.yoon2566.workers.dev/game-09
+- 바로 하기: https://yoon2566.github.io/vibe-game-09-simple-fight-showdown/
 - 조작: WASD 이동 / J 연타 / K 강타 / Shift 대시 / E 패리
 - 살펴볼 점: 캐릭터별 능력치와 웨이브 보상
 
