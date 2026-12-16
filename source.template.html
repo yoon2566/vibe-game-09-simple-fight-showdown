@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIMPLE FIGHT SHOWDOWN</title>
+<style>
+:root{--cyan:#54ead6;--orange:#ff9858;--ink:#0b1620;--panel:#0d1c28e6;--muted:#9fb3c2;--red:#ff4b4b}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0e1822;color:#eef7ff;font-family:'Malgun Gothic','Segoe UI',sans-serif;user-select:none}
+button{font:inherit;cursor:pointer;color:inherit}
+button:disabled{opacity:.45;cursor:wait}
+#view{position:absolute;inset:0;width:100%;height:100%;outline:none}
+#flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#0000 35%,#ff2a2a 100%);opacity:0}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.dmg{position:absolute;transform:translate(-50%,-50%);font-weight:900;font-size:20px;text-shadow:0 2px 6px #000,0 0 2px #000;white-space:nowrap}
+.dmg.hurt{color:#ff6b6b;font-size:24px}
+.ebar{position:absolute;transform:translate(-50%,-100%);width:120px;text-align:center;font-size:12px;text-shadow:0 1px 4px #000;display:none}
+.ebar b{display:block;margin-bottom:3px;font-weight:700;color:#ffe0c8}
+.ebar .bar{height:5px;background:#0009;border:1px solid #fff3;border-radius:3px;overflow:hidden}
+.ebar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff9858,#ff4b4b)}
+.hud{position:absolute;inset:0;pointer-events:none}
+.hud.hidden{display:none}
+.panelBox{position:absolute;left:24px;top:22px;width:260px;background:var(--panel);border:1px solid #ffffff1f;border-radius:10px;padding:14px 16px}
+.hname{font-size:15px;font-weight:900;letter-spacing:.5px}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:10px}
+.track{height:10px;background:#081018;border-radius:4px;overflow:hidden;margin-top:5px;border:1px solid #ffffff14}
+.track i{display:block;height:100%;width:100%;transition:width .08s}
+#hpFill{background:linear-gradient(90deg,#43e6d1,#8ff5e6)}
+#guardFill{background:linear-gradient(90deg,#4f8dff,#9cc6ff)}
+#meterBox.ready .track{box-shadow:0 0 10px #ffd374}
+#meterFill{background:linear-gradient(90deg,#ffb347,#ffd374)}
+#meterBox.ready .lbl b{color:#ffd374}
+.topmid{position:absolute;left:50%;top:18px;transform:translateX(-50%);text-align:center}
+#waveText{font-size:24px;font-weight:900;letter-spacing:3px;text-shadow:0 2px 6px #000}
+#leftText{font-size:13px;color:var(--muted);margin-top:4px;text-shadow:0 1px 4px #000}
+.topright{position:absolute;right:24px;top:20px;text-align:right}
+#score{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px #000}
+#best{font-size:12px;color:var(--muted)}
+#comboText{position:absolute;right:8%;top:32%;font-size:44px;font-weight:900;font-style:italic;color:#fff;text-shadow:0 0 14px #ff5a3c,0 2px 6px #000;opacity:0;transition:opacity .12s}
+#comboText.show{opacity:1}
+#banner{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.9);font-size:56px;font-weight:900;letter-spacing:4px;text-shadow:0 3px 12px #000;opacity:0;transition:opacity .15s,transform .15s;white-space:nowrap}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel);border:1px solid #ffffff1f;border-radius:8px;padding:8px 14px;font-size:12px;color:#cfe4ef;white-space:nowrap}
+.hint b{color:var(--cyan)}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#0000 20%,#050c12cc 100%)}
+.overlay.hidden{display:none}
+.panel{width:min(620px,92vw);background:var(--panel);border:1px solid #ffffff22;border-radius:14px;padding:26px 28px;box-shadow:0 14px 40px #0009}
+.panel h1{margin:0;font-size:40px;letter-spacing:2px;line-height:1.05}
+.panel h1 span{color:var(--cyan)}
+.panel h2{margin:0 0 8px;font-size:26px}
+.eyebrow{font-size:12px;letter-spacing:2px;color:var(--muted);margin-bottom:8px}
+.lead{color:#dcecf5;font-size:14px;margin:12px 0 18px;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.card{background:#0a1620;border:1px solid #ffffff1f;border-radius:10px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;transition:border-color .12s,transform .12s}
+.card:hover{transform:translateY(-2px)}
+.card.selected{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
+.card strong{font-size:15px}
+.card small{color:var(--muted);font-size:12px;line-height:1.5}
+.upgrades{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.upgrades .card{min-height:120px}
+#heroDesc{font-size:13px;color:#dcecf5;margin:4px 0 14px}
+.keys{font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px;border-top:1px solid #ffffff1f;padding-top:12px}
+.keys b{color:var(--cyan)}
+.buttons{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.primary,.secondary{padding:11px 20px;border-radius:8px;border:1px solid #ffffff33;background:#14283a;font-weight:800;font-size:14px}
+.primary{background:var(--cyan);border-color:var(--cyan);color:#06202a}
+.secondary:hover,.primary:hover{filter:brightness(1.1)}
+.load{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.stats{font-size:14px;color:#dcecf5;margin:12px 0 0;text-align:center;line-height:1.7}
+.tiny{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.6}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="웨이브 액션 아레나"></canvas>
+<div id="flash"></div>
+<div id="fx"></div>
+<div class="hud hidden" id="hud">
+  <div class="panelBox">
+    <div class="hname" id="heroName"></div>
+    <div class="lbl"><span>체력</span><span id="hpText">0</span></div>
+    <div class="track"><i id="hpFill"></i></div>
+    <div class="lbl"><span>가드 에너지</span><span>F / 우클릭</span></div>
+    <div class="track"><i id="guardFill"></i></div>
+    <div id="meterBox">
+      <div class="lbl"><b>필살 게이지</b><span>Q</span></div>
+      <div class="track"><i id="meterFill" style="width:0%"></i></div>
+    </div>
+    <div class="lbl"><span>대시</span><span id="dashText">준비</span></div>
+    <div class="lbl"><span>패리 (E)</span><span id="parryText">준비</span></div>
+  </div>
+  <div class="topmid"><div id="waveText">WAVE 0</div><div id="leftText"></div></div>
+  <div class="topright"><div id="score">0</div><div id="best">최고 0</div></div>
+  <div id="comboText"></div>
+  <div id="banner"></div>
+  <div class="hint">마우스 시점 · 좌클릭/J 연타 · Space/K 강타 · Shift 대시 · E 패리 · F/우클릭 가드 · Q 필살 · P 일시정지</div>
+</div>
+
+<div class="overlay" id="menu">
+  <section class="panel">
+    <div class="eyebrow">WAVE ARENA · 1인 생존 액션</div>
+    <h1>SIMPLE FIGHT<br><span>SHOWDOWN</span></h1>
+    <p class="lead">쏟아지는 적을 연타, 가드, 대시로 막아내세요. 웨이브를 클리어할 때마다 능력을 골라 더 강해집니다.</p>
+    <div class="cards">
+      <button class="card selected" data-hero="0"><strong>청록 장갑형</strong><small>연타가 빠르고 가드가 단단함</small></button>
+      <button class="card" data-hero="1"><strong>주황 중무기형</strong><small>느리지만 묵직한 강타</small></button>
+      <button class="card" data-hero="2"><strong>쌍검 민첩형</strong><small>가장 빠르고 회피가 좋음</small></button>
+    </div>
+    <div id="heroDesc"></div>
+    <div class="buttons"><button class="primary" id="startBtn" disabled>전투 시작</button></div>
+    <div class="keys"><b>이동</b> WASD (카메라 기준) · <b>시점</b> 마우스 이동 (화면 클릭 시 고정) / 방향키 · <b>공격</b> 좌클릭 / J (3연타) · <b>강타</b> Space / K · <b>대시</b> Shift · <b>패리</b> E (적 공격 직전 0.2초 안에 누르면 적이 크게 밀리고 다음 공격이 강화) · <b>가드</b> 우클릭 / F · <b>필살기</b> Q · <b>일시정지</b> P / Esc</div>
+    <div class="load" id="loadStatus">캐릭터와 아레나를 준비하고 있습니다…</div>
+    <div class="load" id="bestText"></div>
+  </section>
+</div>
+
+<div class="overlay hidden" id="upgrade">
+  <section class="panel">
+    <div class="eyebrow">WAVE CLEAR</div>
+    <h2>능력을 하나 고르세요</h2>
+    <p class="lead" style="margin-top:4px">체력도 15% 회복됩니다.</p>
+    <div class="upgrades" id="upgradeCards"></div>
+  </section>
+</div>
+
+<div class="overlay hidden" id="pause">
+  <section class="panel" style="width:min(380px,92vw);text-align:center">
+    <div class="eyebrow">PAUSED</div>
+    <h2>잠시 멈춤</h2>
+    <div class="buttons"><button class="primary" id="resumeBtn">계속하기</button><button class="secondary" id="pauseMenuBtn">메뉴로</button></div>
+  </section>
+</div>
+
+<div class="overlay hidden" id="over">
+  <section class="panel" style="text-align:center">
+    <div class="eyebrow">GAME OVER</div>
+    <h2>전투 종료</h2>
+    <p class="stats" id="overStats"></p>
+    <div class="buttons"><button class="primary" id="retryBtn">다시 도전</button><button class="secondary" id="menuBtn">캐릭터 선택</button></div>
+  </section>
+</div>
+
+<!--OFFLINE_RUNTIME-->
+<!--EMBEDDED_ASSETS-->
+<!--GAME_CODE-->
+</body></html>
